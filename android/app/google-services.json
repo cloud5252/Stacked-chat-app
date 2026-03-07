@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "392286493943",
+    "project_id": "cloud-auth-989ed",
+    "storage_bucket": "cloud-auth-989ed.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:392286493943:android:765dbe5fd31dfc432bc7f2",
+        "android_client_info": {
+          "package_name": "com.example.chatapp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAV8uno_PgZ2KOaM7pryl9g0-jYnabhLpc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:392286493943:android:e7ff00b90d97b1452bc7f2",
+        "android_client_info": {
+          "package_name": "com.example.stacked_chat_4pp"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAV8uno_PgZ2KOaM7pryl9g0-jYnabhLpc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
