@@ -27,15 +27,7 @@ class StatusTile extends ViewModelWidget<UpdateViewmodel> {
         ),
         child: Stack(
           children: [
-            CircleAvatar(
-              radius: 26,
-              backgroundImage: status.imageUrl.isNotEmpty
-                  ? NetworkImage(status.imageUrl)
-                  : null,
-              child: status.imageUrl.isEmpty
-                  ? Icon(Icons.person, color: Colors.white70, size: 30)
-                  : null,
-            ),
+             const CircleAvatar(),
             if (isMyStatus)
               Positioned(
                 bottom: 0,

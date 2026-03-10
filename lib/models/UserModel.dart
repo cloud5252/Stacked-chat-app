@@ -47,6 +47,19 @@ class ChatMessage {
   late DateTime timestamp;
 
   late int isRead;
+  String? audioUrl;
+  int? audioDuration;
+  bool isVoiceMessage = false;
+}
+
+@collection
+class MetaAiMessage {
+  Id id = Isar.autoIncrement;
+
+  late String messageText;
+  late String role;
+  late DateTime timestamp;
+  bool isLoading = false;
 }
 
 @collection

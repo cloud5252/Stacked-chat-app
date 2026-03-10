@@ -26,6 +26,7 @@ class IsarService {
       ContactSchema,
       ChatMessageSchema,
       ChatRoomSchema,
+      MetaAiMessageSchema
     ], directory: dir.path);
     print("🔥 Isar Engine Started and Assigned!");
   }
@@ -79,7 +80,6 @@ class IsarService {
             ..contactEmail = data['contactEmail'] ?? 'Unknown';
         }).toList();
 
-        // Isar mein update karein
         await isar.writeTxn(() async {
           await isar.contacts.putAll(firestoreContacts);
         });
@@ -96,7 +96,6 @@ class IsarService {
         .watch(fireImmediately: true);
   }
 
-// jab app delete ho jai to phir se data connect kerna ka function
   Future<void> syncContactsFromFirestore(String myId) async {
     final isarInstance = IsarService.isar;
 

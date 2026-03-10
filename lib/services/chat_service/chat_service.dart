@@ -9,16 +9,16 @@ class ChatService {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
-  // ChatRoom ID banao
   String getChatRoomId(String userId1, String userId2) {
     final ids = [userId1, userId2]..sort();
     return ids.join('_');
   }
 
-  // Message Send karo
   Future<void> sendMessage({
     required String receiverId,
     required String messageText,
+    String? audioUrl,
+    bool isVoiceMessage = false,
   }) async {
     final String currentUserId = _firebaseAuth.currentUser!.uid;
     final String currentUserEmail = _firebaseAuth.currentUser!.email ?? '';
@@ -33,7 +33,6 @@ class ChatService {
 
     final String generatedFirebaseId = messageRef.id;
 
-    // 1. Pehle Isar mein save karo (offline support)
     try {
       final db = IsarService.isar;
       final localMessage = ChatMessage()
@@ -44,7 +43,9 @@ class ChatService {
         ..receiverId = receiverId
         ..messageText = messageText
         ..timestamp = now
-        ..isRead = 0;
+        ..isRead = 0
+        ..audioUrl = audioUrl
+        ..isVoiceMessage = isVoiceMessage;
 
       await db.writeTxn(() => db.chatMessages.put(localMessage));
       debugPrint("✅ Isar: Message saved locally");
@@ -53,7 +54,6 @@ class ChatService {
       return;
     }
 
-    // 2. Firebase mein send karo
     try {
       await messageRef.set({
         'receiverID': receiverId,
@@ -63,6 +63,8 @@ class ChatService {
         'message': messageText,
         'messageId': generatedFirebaseId,
         'isRead': 1,
+        'audioUrl': audioUrl,
+        'isVoiceMessage': isVoiceMessage,
       });
 
       // ChatRoom update karo
@@ -87,10 +89,9 @@ class ChatService {
     final String chatRoomId = getChatRoomId(currentUserId, reveiverid);
     final isar = IsarService.isar;
 
-    // Firebase se sync karo background mein
-    _syncMessagesFromFirebase(chatRoomId);
+    // ✅ Real-time Firebase listener
+    _listenMessagesFromFirebase(chatRoomId);
 
-    // Isar se live stream return karo
     return isar.chatMessages
         .filter()
         .chatRoomIdEqualTo(chatRoomId)
@@ -98,17 +99,16 @@ class ChatService {
         .watch(fireImmediately: true);
   }
 
-  // Firebase se Isar mein sync karo
-  Future<void> _syncMessagesFromFirebase(String chatRoomId) async {
-    try {
-      final snapshot = await _firestore
-          .collection('chat_rooms')
-          .doc(chatRoomId)
-          .collection('messages')
-          .orderBy('timestamp', descending: false)
-          .get();
-
+  void _listenMessagesFromFirebase(String chatRoomId) {
+    _firestore
+        .collection('chat_rooms')
+        .doc(chatRoomId)
+        .collection('messages')
+        .orderBy('timestamp', descending: false)
+        .snapshots()
+        .listen((snapshot) async {
       final isar = IsarService.isar;
+
       await isar.writeTxn(() async {
         for (var doc in snapshot.docs) {
           final data = doc.data();
@@ -137,12 +137,10 @@ class ChatService {
           }
         }
       });
-    } catch (e) {
-      debugPrint("Firebase Sync Error: $e");
-    }
+    });
   }
 
-  listenToChatRoomsRealtime(String currentUserId) {
+  listenChatingUsers(String currentUserId) {
     _firestore
         .collection('chat_rooms')
         .where('participants', arrayContains: currentUserId)
@@ -156,23 +154,19 @@ class ChatService {
         final String p1 = participants[0] ?? '';
         final String p2 = participants.length > 1 ? participants[1] : '';
 
-        // 1. Sirf doosre bande ka naam dikhane ke liye logic
         final String otherUserId = p1 == currentUserId ? p2 : p1;
+        String otherUserName = "Unknown User";
 
-        String otherUserName = "Unknown User"; // Pehle se default set hai
         try {
           final userDoc =
               await _firestore.collection('Users').doc(otherUserId).get();
-
           if (userDoc.exists && userDoc.data() != null) {
             otherUserName = userDoc.data()?['username'] ?? "No Name Set";
-          } else {
-            debugPrint("User Doc does not exist for ID: $otherUserId");
           }
         } catch (e) {
-          debugPrint("User fetch error: $e");
           otherUserName = "Error Loading";
         }
+
         List<String> ids = [p1, p2];
         ids.sort();
         String uniqueRoomId = ids.join('_');

@@ -14,12 +14,36 @@ class MetaView extends StackedView<MetaViewModel> {
   ) {
     return Scaffold(
       appBar: AppBar(
-        title: const ListTile(
+        title: ListTile(
           contentPadding: EdgeInsets.zero,
-          trailing: Icon(Icons.lock_clock),
-          leading: CircleAvatar(),
-          subtitle: Text('With LIama 4'),
-          title: Text(
+          trailing: const Icon(Icons.lock_clock),
+          leading: CircleAvatar(
+            child: Container(
+                width: 45,
+                height: 45,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [
+                      Color(0xFF0064E0),
+                      Color(0xFF00C8FF),
+                      Color(0xFFB000FF),
+                    ],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.blue.withValues(),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.auto_awesome_outlined)),
+          ),
+          subtitle: const Text('With LIama 4'),
+          title: const Text(
             'Business assistant',
             style: TextStyle(
               fontSize: 16,
@@ -37,11 +61,35 @@ class MetaView extends StackedView<MetaViewModel> {
       ),
       body: Column(
         children: [
-          const Expanded(
-            child: Text('Data'),
+          Expanded(
+            child: ListView.builder(
+              reverse: false,
+              itemCount: viewmodel.messages.length,
+              itemBuilder: (context, index) {
+                final msg = viewmodel.messages[index];
+                final isUser = msg.role == 'user';
+                return Align(
+                  alignment:
+                      isUser ? Alignment.centerRight : Alignment.centerLeft,
+                  child: Container(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: isUser ? Colors.blue : const Color(0xFF242C32),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      msg.messageText,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+                );
+              },
+            ),
           ),
           _buildMessageInput(viewmodel),
-          const SizedBox(height: 10)
+          const SizedBox(height: 10),
         ],
       ),
     );
@@ -82,13 +130,19 @@ class MetaView extends StackedView<MetaViewModel> {
               color: sendbutton,
             ),
             child: IconButton(
-              onPressed: () {},
+              onPressed: () =>
+                  viewModel.metaSendMessag(viewModel.messageController.text),
               icon: const Icon(Icons.send, color: Colors.white),
             ),
           ),
         ],
       ),
     );
+  }
+
+  @override
+  void onViewModelReady(MetaViewModel viewModel) {
+    viewModel.initialise();
   }
 
   @override

@@ -47,7 +47,9 @@ class ChatView extends StackedView<ChatViewModel> {
     }
 
     if (viewModel.messages.isEmpty) {
-      return const Center(child: Text('No messages yet!'));
+      return const Center(
+        child: Text('No messages yet!', style: TextStyle(color: Colors.white)),
+      );
     }
 
     return ListView.builder(
@@ -55,49 +57,59 @@ class ChatView extends StackedView<ChatViewModel> {
       itemCount: viewModel.messages.length,
       itemBuilder: (context, index) {
         final message = viewModel.messages[index];
-        return _buildMessageItem(message, viewModel, context);
+        // ✅ isMe check karo
+        final bool isMe = message.senderId == viewModel.currentUserId;
+        return _buildMessageBubble(message, isMe);
       },
     );
   }
 
-  Widget _buildMessageItem(
-      ChatMessage message, ChatViewModel viewModel, BuildContext context) {
-    final isCurrentUser = message.senderId == viewModel.currentUserId;
-
+  Widget _buildMessageBubble(ChatMessage message, bool isMe) {
     return Align(
-      alignment: isCurrentUser ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
       child: Container(
-        constraints: BoxConstraints(
-          maxWidth: MediaQuery.of(context).size.width * 0.70, // ✅ Screen ka 75%
-        ),
-        margin: const EdgeInsets.symmetric(vertical: 3, horizontal: 4),
-        padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 12),
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+        padding: const EdgeInsets.all(10),
         decoration: BoxDecoration(
-          color: isCurrentUser ? messagsendUserColor : messagreceiverUserColor,
+          color: isMe ? const Color(0xFF005C4B) : const Color(0xFF242C32),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Column(
-          crossAxisAlignment:
-              isCurrentUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-          children: [
-            Text(
-              message.messageText,
-              style: TextStyle(
-                color: isCurrentUser ? Colors.white : Colors.white,
-                fontSize: 18,
+        child: message.isVoiceMessage
+            ? _buildVoiceMessageWidget(message, isMe)
+            : Text(
+                message.messageText,
+                style: const TextStyle(color: Colors.white),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              '${message.timestamp.hour}:${message.timestamp.minute.toString().padLeft(2, '0')}',
-              style: TextStyle(
-                fontSize: 14,
-                color: isCurrentUser ? timeStempColor : timeStempColor,
-              ),
-            ),
-          ],
-        ),
       ),
+    );
+  }
+
+  Widget _buildVoiceMessageWidget(ChatMessage message, bool isMe) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.play_arrow, color: Colors.white),
+          onPressed: () {
+            // Play audio — next step mein add karenge
+          },
+        ),
+        const SizedBox(width: 8),
+        Container(
+          width: 150,
+          height: 30,
+          decoration: BoxDecoration(
+            color: Colors.white24,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: const Center(
+            child: Text(
+              '🎙️ Voice message',
+              style: TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -108,19 +120,27 @@ class ChatView extends StackedView<ChatViewModel> {
         children: [
           Expanded(
             child: TextField(
-              cursorColor: Colors.white,
-              cursorWidth: 2,
               controller: viewModel.messageController,
+              cursorColor: Colors.white,
+              style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'Write here...',
-                hintStyle: const TextStyle(color: Colors.white, fontSize: 17),
+                hintText: viewModel.isRecording
+                    ? '🎙️ Listening...'
+                    : 'Write here...',
+                hintStyle: TextStyle(
+                  color: viewModel.isRecording ? Colors.red : Colors.white54,
+                ),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.white, width: 1),
+                  borderRadius: BorderRadius.circular(25),
+                  borderSide: BorderSide(
+                    color: viewModel.isRecording ? Colors.red : Colors.white24,
+                  ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.white, width: 2),
+                  borderRadius: BorderRadius.circular(25),
+                  borderSide: BorderSide(
+                    color: viewModel.isRecording ? Colors.red : Colors.white,
+                  ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 16,
@@ -130,15 +150,17 @@ class ChatView extends StackedView<ChatViewModel> {
             ),
           ),
           const SizedBox(width: 8),
-          Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(10),
-              color: sendbutton,
-            ),
-            child: IconButton(
-              onPressed: () => viewModel.sendMessage(),
-              icon: const Icon(Icons.send, color: Colors.white),
-            ),
+          GestureDetector(
+            onTap: () {
+              viewModel.sendMessage(viewModel.messageController.text);
+            },
+            child: Container(
+                width: 50,
+                height: 50,
+                decoration: BoxDecoration(
+                    color: Color(0xFF00A884),
+                    borderRadius: BorderRadius.circular(15)),
+                child: viewModel.iconToggled()),
           ),
         ],
       ),

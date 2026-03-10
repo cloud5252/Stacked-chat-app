@@ -4,6 +4,7 @@ import 'package:stacked_chat_4pp/app/app.locator.dart';
 import 'package:stacked_chat_4pp/app/app.router.dart';
 import 'package:stacked_chat_4pp/app/app_enums.dart';
 import 'package:stacked_chat_4pp/services/FB_Auth/Authentication.dart';
+import 'package:stacked_chat_4pp/services/chat_service/chat_service.dart';
 import 'package:stacked_services/stacked_services.dart';
 
 class SigInViewModel extends BaseViewModel {
@@ -12,6 +13,7 @@ class SigInViewModel extends BaseViewModel {
   final auth = locator<Authentication>();
   final _navigationService = locator<NavigationService>();
   final _snackbarService = locator<SnackbarService>();
+  final _chatService = locator<ChatService>();
 
   void navigateToRegister() {
     _navigationService.back();
@@ -36,6 +38,7 @@ class SigInViewModel extends BaseViewModel {
           await auth.signIn(Emailcontroller.text, passwordcontroller.text);
 
       if (result.user != null) {
+        _chatService.listenChatingUsers(auth.getCurrentuser()!.uid);
         _navigationService.replaceWithHomeView();
       }
     } catch (e) {

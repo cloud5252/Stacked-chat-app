@@ -14,6 +14,8 @@ import 'package:stacked_shared/stacked_shared.dart';
 
 import '../services/FB_Auth/Authentication.dart';
 import '../services/Isar_Auth/Isar_service.dart';
+import '../services/Meta_service/meta_service.dart';
+import '../services/audio_service/audio_service.dart';
 import '../services/chat_service/chat_service.dart';
 import '../ui/theme/theme_provider.dart';
 
@@ -36,4 +38,6 @@ Future<void> setupLocator({
   locator.registerLazySingleton(() => ChatService());
   locator.registerLazySingleton(() => ThemeProvider());
   locator.registerLazySingleton(() => SnackbarService());
+  locator.registerLazySingleton(() => MetaService());
+  locator.registerLazySingleton(() => AudioService());
 }
