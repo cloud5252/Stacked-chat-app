@@ -1,7 +1,7 @@
 import 'package:google_generative_ai/google_generative_ai.dart';
 
 class MetaService {
-  static const String apiKey = "AIzaSyCLRnc_gF7cbnAQ_5wo8ziHSLdBNddpaYg";
+  static const String apiKey = "";
 
   static Future<String> translateToEnglish(String message) async {
     try {

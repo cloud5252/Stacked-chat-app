@@ -53,7 +53,7 @@ class AudioService {
 
       final response = await http.post(
         Uri.parse(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=AIzaSyCLRnc_gF7cbnAQ_5wo8ziHSLdBNddpaYg'),
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'contents': [
