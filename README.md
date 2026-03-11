@@ -1,13 +1,27 @@
-# stacked_chat_4pp
+# 💬 DeepChat — Real-Time Chat App
 
-A new Flutter project.
+A WhatsApp-inspired real-time chat app built with Flutter.
 
-## Golden Tests
+## Features
+- Real-time messaging with Firebase Firestore
+- Offline support with Isar local database
+- AI assistant powered by Gemini API
+- Firebase Authentication
+- Clean architecture with Stacked
+- Contact management
+- Live user detection
 
-Golden tests are already setup for this project. To run the tests and update the golden files, run:
+## Tech Stack
+- Flutter & Dart
+- Firebase (Auth, Firestore)
+- Isar Database
+- Stacked Architecture
+- Gemini AI API
+- Git & GitHub
 
-```bash
-flutter test --update-goldens
-```
-
-The golden test screenshots will be stored under `test/golden/`.
+## Getting Started
+1. Clone the repo
+2. Add your Firebase config
+3. Add your Gemini API key
+4. Run flutter pub get
+5. Run flutter run
